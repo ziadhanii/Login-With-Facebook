@@ -1,0 +1,37 @@
+<div style="max-width:500px; margin:40px auto; padding:24px; background:white; border-radius:8px;">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px;">
+    <h2>Welcome</h2>
+    <button (click)="logout()" style="background:#e4e6eb; border:none; padding:8px 16px; border-radius:4px; cursor:pointer;">
+      Logout
+    </button>
+  </div>
+
+  <div *ngIf="isLoading">Loading...</div>
+
+  <div *ngIf="errorMessage" style="color:red;">{{ errorMessage }}</div>
+
+  <div *ngIf="user && !isLoading">
+    <div *ngIf="user.pictureUrl" style="text-align:center; margin-bottom:16px;">
+      <img [src]="user.pictureUrl" alt="Profile" style="border-radius:50%; width:80px; height:80px;">
+    </div>
+
+    <table style="width:100%; border-collapse:collapse;">
+      <tr>
+        <td style="padding:8px; font-weight:bold; width:120px;">ID</td>
+        <td style="padding:8px;">{{ user.id }}</td>
+      </tr>
+      <tr style="background:#f7f8fa;">
+        <td style="padding:8px; font-weight:bold;">Facebook ID</td>
+        <td style="padding:8px;">{{ user.facebookId }}</td>
+      </tr>
+      <tr>
+        <td style="padding:8px; font-weight:bold;">Name</td>
+        <td style="padding:8px;">{{ user.name }}</td>
+      </tr>
+      <tr style="background:#f7f8fa;">
+        <td style="padding:8px; font-weight:bold;">Email</td>
+        <td style="padding:8px;">{{ user.email || 'N/A' }}</td>
+      </tr>
+    </table>
+  </div>
+</div>

@@ -1,0 +1,18 @@
+<div style="display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:100vh;">
+  <h1>Facebook Auth</h1>
+
+  <div *ngIf="errorMessage" style="color:red; margin-bottom:16px; text-align:center;">
+    {{ errorMessage }}
+  </div>
+
+  <div *ngIf="isLoading">
+    <p>Logging in...</p>
+  </div>
+
+  <button
+    *ngIf="!isLoading"
+    (click)="loginWithFacebook()"
+    style="background:#1877F2; color:white; border:none; padding:12px 28px; font-size:16px; border-radius:4px; cursor:pointer;">
+    Login with Facebook
+  </button>
+</div>

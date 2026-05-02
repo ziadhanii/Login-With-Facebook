@@ -1,0 +1,132 @@
+You are a senior full-stack engineer.
+
+I want you to build a COMPLETE system consisting of 3 separate projects:
+
+1. Flutter Mobile App
+2. .NET Backend API
+3. Angular Frontend Web App
+
+The focus is on FUNCTIONALITY, NOT UI.
+
+========================
+🎯 GOAL
+=======
+
+Implement a working authentication system using **Facebook Login ONLY**.
+
+No email/password authentication.
+
+========================
+🔐 AUTH FLOW
+============
+
+1. User clicks "Login with Facebook"
+2. Facebook returns access token
+3. Send token to backend
+4. Backend validates token via Facebook Graph API
+5. Backend creates or finds user
+6. Backend returns JWT
+7. Client stores JWT
+8. All future requests use JWT
+
+========================
+🧱 PROJECT 1: .NET BACKEND
+==========================
+
+Requirements:
+
+* ASP.NET Core Web API
+* Simple clean structure (Controllers → Services → Repositories)
+
+Endpoints:
+
+POST /api/auth/facebook
+
+* Input: Facebook access token
+* Validate token using Facebook Graph API
+* Extract user info (id, name, email)
+* Create user if not exists
+* Generate JWT
+* Return token + user
+
+GET /api/me
+
+* Return current authenticated user
+
+Also:
+
+* JWT authentication middleware
+* Authorization attribute
+* Store users in database
+
+========================
+📱 PROJECT 2: FLUTTER APP
+=========================
+
+Focus ONLY on functionality:
+
+* Use Facebook Login SDK
+* Get access token
+* Send token to backend
+* Receive JWT
+* Store JWT securely
+* Call protected endpoint (/api/me)
+
+Screens:
+
+* Login (button only)
+* Home (just show user data)
+
+No need for fancy UI.
+
+========================
+🌐 PROJECT 3: ANGULAR FRONTEND
+==============================
+
+Focus ONLY on functionality:
+
+* Simple Angular app
+* Login with Facebook
+* Send token to backend
+* Store JWT in localStorage
+* Add HTTP interceptor to attach JWT
+* Call protected endpoint (/api/me)
+
+Pages:
+
+* Login page
+* Home page (display user info)
+
+No complex UI required.
+
+========================
+📦 DOCUMENTATION
+================
+
+For EACH project, include:
+
+1. How to run the project
+2. Required environment variables
+3. How authentication flow works
+4. How to test endpoints
+
+========================
+🧠 CODE REQUIREMENTS
+====================
+
+* Keep code simple and readable
+* No unnecessary UI work
+* Focus on working integration
+* Minimal but correct architecture
+
+========================
+🎯 FINAL RESULT
+===============
+
+Deliver:
+
+* Working backend
+* Working Flutter app
+* Working Angular app
+* All connected via Facebook login
+* Clear usage instructions
