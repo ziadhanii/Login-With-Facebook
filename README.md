@@ -1,162 +1,98 @@
-# Facebook Authentication System
+# Login With Facebook
 
-A complete full-stack authentication system using **Facebook Login only**, consisting of three projects.
+One account system, three pieces: an ASP.NET Core API that turns a Facebook login into a session of its own, plus an Angular web app and a Flutter mobile app that both use it. Facebook is the only way in, so there is no password to store, reset or leak.
 
----
-
-## Projects Overview
-
-| Project | Tech | Directory |
-|---------|------|-----------|
-| Backend API | ASP.NET Core 8 + SQLite | `backend/` |
-| Mobile App | Flutter | `flutter-app/` |
-| Web App | Angular 17 | `angular-app/` |
-
----
-
-## Auth Flow (all three clients)
+## How a login works
 
 ```
-Client                     Backend                    Facebook
-  │                           │                           │
-  │── Login with Facebook ──> │                           │
-  │                           │                           │
-  │   (Facebook SDK/Login)    │                           │
-  │<─── Facebook access token─│                           │
-  │                           │                           │
-  │── POST /api/auth/facebook ─>                          │
-  │        {accessToken}      │── GET graph.facebook.com ─>
-  │                           │<── user info (id,name,email)
-  │                           │                           │
-  │                           │  find/create user in DB   │
-  │                           │  generate JWT             │
-  │<── {token, user} ─────────│                           │
-  │                           │                           │
-  │  store JWT                │                           │
-  │                           │                           │
-  │── GET /api/me ─────────── >                           │
-  │   Authorization: Bearer JWT                           │
-  │<── {user data} ───────────│                           │
+Angular / Flutter                API                         Facebook
+     |                            |                             |
+     |-- Facebook login --------->|                             |
+     |<- Facebook access token ---|                             |
+     |                            |                             |
+     |-- POST /api/auth/facebook ->|-- GET graph.facebook.com -->|
+     |   { accessToken }          |<- id, name, email, picture-|
+     |                            |  find or create the user    |
+     |                            |  sign a JWT                 |
+     |<- { token, user } ---------|                             |
+     |                            |                             |
+     |-- GET /api/me ------------->|                             |
+     |   Authorization: Bearer JWT|                             |
+     |<- { user } ----------------|                             |
 ```
 
----
+The Facebook token is only used to prove who the person is. Everything after that travels as the API's own JWT, so the app never has to keep a Facebook token around.
 
-## Quick Start
+## Layout
 
-### Step 1 — Create a Facebook App
+| Directory | What it is | Built with |
+| --- | --- | --- |
+| `backend/` | The API: exchanges the Facebook token, stores users, issues JWTs | ASP.NET Core Web API, EF Core, SQLite, JWT bearer |
+| `angular-app/` | Web client: Facebook login button, stores the JWT, calls `/api/me` | Angular, TypeScript |
+| `flutter-app/` | Mobile client: same flow with the Facebook SDK | Flutter, Dart |
 
-1. Go to [developers.facebook.com](https://developers.facebook.com/)
-2. Create a new app → **Consumer** type
-3. Add **Facebook Login** product
-4. Note your **App ID** and **Client Token**
-5. Add your redirect URIs (localhost URLs during development)
+## Run it
 
-### Step 2 — Start the Backend
+### 1. Create the Facebook app
+
+At [developers.facebook.com](https://developers.facebook.com/) create an app of type Consumer, add the Facebook Login product, and copy the App ID. Add your localhost URLs as valid redirect URIs while developing.
+
+### 2. Start the API
 
 ```bash
 cd backend/FacebookAuthApi
-
-# Edit appsettings.json: set Jwt:Secret to a secure random string (min 32 chars)
-
 dotnet restore
 dotnet run
-# API running at http://localhost:5000
 ```
 
-### Step 3a — Run the Angular Web App
+Set `Jwt:Secret` in `appsettings.json` to a random string of at least 32 characters before running this anywhere but your own machine. The database is a SQLite file created on first start, so there is nothing to install or migrate.
+
+### 3. Run a client
+
+Web:
 
 ```bash
 cd angular-app
-
-# Edit src/environments/environment.ts:
-#   facebookAppId: 'YOUR_APP_ID'
-#   apiUrl: 'http://localhost:5000'
-
-# Edit src/index.html:
-#   appId: 'YOUR_FACEBOOK_APP_ID'
-
 npm install
-npm start
-# App running at http://localhost:4200
+npm start          # http://localhost:4200
 ```
 
-### Step 3b — Run the Flutter Mobile App
+Put your Facebook App ID in `src/environments/environment.ts` and `src/index.html`, and point `apiUrl` at the API.
+
+Mobile:
 
 ```bash
 cd flutter-app
-
-# Edit lib/services/api_service.dart:
-#   static const String baseUrl = 'http://YOUR_LOCAL_IP:5000';
-
-# Configure Facebook SDK in android/ios platform files (see flutter-app/README.md)
-
 flutter pub get
 flutter run
 ```
 
----
+Put your machine's LAN address in `lib/services/api_service.dart` (a phone cannot reach `localhost`), and configure the Facebook SDK for Android and iOS as described in `flutter-app/README.md`.
 
-## API Reference
+## API
 
-| Method | Endpoint | Auth | Description |
-|--------|----------|------|-------------|
-| POST | `/api/auth/facebook` | None | Exchange Facebook token for JWT |
-| GET | `/api/me` | Bearer JWT | Get current user |
+| Method | Route | Auth | What it does |
+| --- | --- | --- | --- |
+| POST | `/api/auth/facebook` | none | Takes `{ "accessToken": "..." }`, checks it against the Facebook Graph API, creates the user if this is their first login, returns `{ token, user }` |
+| GET | `/api/me` | `Authorization: Bearer <token>` | Returns the user behind the token: id, facebook id, name, email, picture |
 
-### POST /api/auth/facebook
+A bad or expired Facebook token answers `401` with `{ "message": "Invalid or expired Facebook token" }`.
 
-**Request body:**
-```json
-{ "accessToken": "EAABwzLix..." }
-```
+## Configuration
 
-**Response:**
-```json
-{
-  "token": "eyJhbGci...",
-  "user": {
-    "id": 1,
-    "facebookId": "123456",
-    "name": "John Doe",
-    "email": "john@example.com",
-    "pictureUrl": "https://..."
-  }
-}
-```
+`backend/FacebookAuthApi/appsettings.json`:
 
----
+| Key | Meaning |
+| --- | --- |
+| `Jwt:Secret` | The key the API signs its own tokens with, at least 32 characters. Replace the placeholder. |
+| `Jwt:Issuer`, `Jwt:Audience` | Must match between the token the API signs and the validation it does. |
+| `Jwt:ExpiryHours` | How long an issued token stays valid, 24 by default. |
+| `ConnectionStrings:DefaultConnection` | SQLite file, `Data Source=app.db` by default. |
 
-## Configuration Summary
+Every value can also come from environment variables (`Jwt__Secret` and so on), which is the right way to set the secret anywhere public.
 
-### Backend (`backend/FacebookAuthApi/appsettings.json`)
-```json
-{
-  "Jwt": {
-    "Secret": "YOUR_32+_CHAR_SECRET",
-    "Issuer": "FacebookAuthApi",
-    "Audience": "FacebookAuthApiClients",
-    "ExpiryHours": "24"
-  }
-}
-```
+## More detail
 
-### Angular (`angular-app/src/environments/environment.ts`)
-```typescript
-export const environment = {
-  apiUrl: 'http://localhost:5000',
-  facebookAppId: 'YOUR_FACEBOOK_APP_ID'
-};
-```
-
-### Flutter (`flutter-app/lib/services/api_service.dart`)
-```dart
-static const String baseUrl = 'http://YOUR_MACHINE_IP:5000';
-```
-
----
-
-## Detailed Documentation
-
-- [Backend README](backend/README.md)
-- [Flutter App README](flutter-app/README.md)
-- [Angular App README](angular-app/README.md)
+- [Backend README](backend/README.md) - endpoints, config table, curl walkthrough
+- [Flutter README](flutter-app/README.md) - Facebook SDK setup per platform
+- [Angular README](angular-app/README.md) - project structure and scripts

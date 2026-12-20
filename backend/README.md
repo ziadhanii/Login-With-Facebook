@@ -1,6 +1,6 @@
 # Facebook Auth - .NET Backend API
 
-ASP.NET Core 8 Web API with Facebook Login and JWT authentication.
+ASP.NET Core Web API with Facebook Login and JWT authentication, on EF Core with SQLite.
 
 ## Project Structure
 
@@ -26,7 +26,7 @@ FacebookAuthApi/
 ## How to Run
 
 ### Prerequisites
-- .NET 8 SDK installed
+- .NET SDK 11 or newer
 
 ### Steps
 
