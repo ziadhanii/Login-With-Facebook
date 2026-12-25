@@ -1,0 +1,11 @@
+# .NET build output
+bin/
+obj/
+# SQLite database created at runtime
+app.db
+app.db-shm
+app.db-wal
+# local compose secrets
+.env
+# node
+node_modules/

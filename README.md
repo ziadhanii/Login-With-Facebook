@@ -39,6 +39,17 @@ At [developers.facebook.com](https://developers.facebook.com/) create an app of 
 
 ### 2. Start the API
 
+The whole backend comes up with one command:
+
+```bash
+cp .env.example .env      # then edit JWT_SECRET
+docker compose up
+```
+
+The API listens on <http://localhost:8080>, and its SQLite database lives on a Docker volume, so accounts survive a restart. There is nothing else to install: no database server, no migration step.
+
+Without Docker:
+
 ```bash
 cd backend/FacebookAuthApi
 dotnet restore
